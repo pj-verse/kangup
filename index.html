@@ -16,7 +16,7 @@
     :root { --bg:#0b0f19; --card:#131a2a; --card2:#1a2338; --border:#26324d; --text:#e2e8f0; --muted:#94a3b8; --primary:#3b82f6; --success:#10b981; }
     * { box-sizing: border-box; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
-    .container { max-width:1140px; margin:0 auto; padding:20px; }
+    .container { max-width:1180px; margin:0 auto; padding:20px; }
     header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:20px; }
     header h1 { margin:0; font-size:1.3rem; display:flex; align-items:center; gap:10px; }
     .badge { font-size:0.72rem; padding:3px 8px; border-radius:999px; background:#1e293b; color:#60a5fa; border:1px solid #334155; }
@@ -24,8 +24,18 @@
     .card h2 { margin:0 0 12px 0; font-size:1.02rem; }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px; }
     .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+    .video-body { display:grid; grid-template-columns: 120px 1fr; gap:16px; align-items:start; }
+    @media (max-width: 680px) { .video-body { grid-template-columns: 1fr; } }
+    .thumb-box {
+      width: 112px; height: 198px; border-radius: 8px; border: 1px dashed #3b4b6b;
+      background: #0f172a; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative; text-align: center; padding: 6px;
+      font-size: 0.72rem; color: var(--muted);
+    }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
     label { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px; }
-    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:8px; font-size:0.9rem; font-family:inherit; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); padding:8px 10px; border-radius:8px; font-size:0.88rem; font-family:inherit; }
+    input[type="file"] { padding: 6px; font-size: 0.78rem; }
     .btn-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
     button { background:var(--primary); color:#fff; border:none; padding:9px 15px; border-radius:8px; font-weight:600; font-size:0.86rem; cursor:pointer; }
     button:disabled { opacity:0.5; cursor:not-allowed; }
@@ -33,15 +43,15 @@
     button.success { background:var(--success); color:#052e16; }
     .status-bar { font-size:0.84rem; color:#93c5fd; margin-top:8px; }
     .video-item { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; }
-    .video-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
-    .progress-wrap { width:100%; height:8px; background:#0f172a; border-radius:999px; overflow:hidden; margin-top:10px; }
+    .video-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .progress-wrap { width:100%; height:8px; background:#0f172a; border-radius:999px; overflow:hidden; margin-top:12px; }
     .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#3b82f6,#10b981); transition:width 0.2s; }
     .pill { font-size:0.75rem; padding:3px 9px; border-radius:6px; font-weight:600; }
     .pill-wait { background:#1e293b; color:#94a3b8; }
     .pill-run { background:#1d4ed8; color:#dbeafe; }
     .pill-done { background:#065f46; color:#d1fae5; }
     .pill-err { background:#7f1d1d; color:#fee2e2; }
-    .small-note { font-size:0.78rem; color:var(--muted); margin-top:4px; }
+    .small-note { font-size:0.76rem; color:var(--muted); margin-top:4px; }
     summary { cursor:pointer; font-weight:600; color:#93c5fd; }
   </style>
 </head>
@@ -67,7 +77,7 @@
             <input type="text" id="clientIdInput" value="1087572972400-89h5gskv06joujrfcmen3h1c4m5efmpc.apps.googleusercontent.com" />
           </div>
           <div>
-            <label>Gemini API Key (Opsional untuk Auto-Judul & Deskripsi)</label>
+            <label>Gemini API Key (Model: gemini-3.5-flash-lite)</label>
             <input type="password" id="geminiKeyInput" placeholder="Tempel AIzaSy... di sini" />
           </div>
         </div>
@@ -86,7 +96,7 @@
       <h2>2. Pilih Folder Google Drive & Aturan Jadwal Massal</h2>
       <div class="grid-2">
         <div>
-          <label>Pilih Folder dari Google Drive</label>
+          <label>Pilih Folder dari Google Drive (Video & Poster Otomatis Terbaca)</label>
           <div style="display:flex; gap:8px;">
             <select id="folderSelect" onchange="if(this.value) loadVideosFromFolder(this.value)">
               <option value="">-- Login Google untuk memuat folder --</option>
@@ -140,9 +150,11 @@
 
   <script>
     const DEFAULT_CLIENT_ID = '1087572972400-89h5gskv06joujrfcmen3h1c4m5efmpc.apps.googleusercontent.com';
+    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube';
     const CHUNK_SIZE = 8 * 1024 * 1024;
-    let tokenClient = null, accessToken = null, tokenObtainedAt = 0, appDataFileId = null, videoQueue = [];
+    let tokenClient = null, accessToken = null, tokenObtainedAt = 0, appDataFileId = null;
+    let videoQueue = [], folderImages = [];
 
     (function boot() {
       const diag = document.getElementById('sysDiag');
@@ -161,7 +173,7 @@
         n++;
         if (window.google && google.accounts && google.accounts.oauth2) {
           clearInterval(timer);
-          diag.textContent = 'Sistem Siap • Modul Google Sign-In Aktif';
+          diag.textContent = 'Sistem Siap • Modul Google Sign-In Aktif (AI: ' + GEMINI_MODEL + ')';
           diag.style.color = '#10b981';
         } else if (n > 25) {
           clearInterval(timer);
@@ -296,22 +308,91 @@
       loadVideosFromFolder(m[0]);
     }
 
+    function baseName(filename) {
+      return filename.replace(/\.[^/.]+$/, '').toLowerCase().trim();
+    }
+
     async function loadVideosFromFolder(folderId) {
       if (!accessToken) return alert('Klik Login Google terlebih dahulu.');
-      setGlobalStatus('Mengambil daftar video...');
-      const q = encodeURIComponent("'" + folderId + "' in parents and mimeType contains 'video/' and trashed=false");
-      const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&pageSize=100&orderBy=name&fields=files(id,name,size,mimeType)', {
+      setGlobalStatus('Mengambil daftar video & poster dari folder...');
+      const q = encodeURIComponent("'" + folderId + "' in parents and (mimeType contains 'video/' or mimeType contains 'image/') and trashed=false");
+      const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&pageSize=200&orderBy=name&fields=files(id,name,size,mimeType)', {
         headers: { Authorization: 'Bearer ' + accessToken }
       });
       const data = await res.json();
-      videoQueue = (data.files || []).map(f => ({
-        id: f.id, fileName: f.name, size: Number(f.size || 0), mimeType: f.mimeType || 'video/mp4',
-        title: f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 95),
-        description: '', tags: '', publishAt: '', status: 'wait', statusText: 'Siap Upload', progress: 0
-      }));
+      const allFiles = data.files || [];
+
+      folderImages = allFiles.filter(f => (f.mimeType || '').startsWith('image/'));
+      const videos = allFiles.filter(f => (f.mimeType || '').startsWith('video/'));
+
+      videoQueue = videos.map(f => {
+        const vBase = baseName(f.name);
+        const matchedImg = folderImages.find(img => baseName(img.name) === vBase);
+        return {
+          id: f.id, fileName: f.name, size: Number(f.size || 0), mimeType: f.mimeType || 'video/mp4',
+          title: f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 95),
+          description: '', tags: '', publishAt: '',
+          driveThumbId: matchedImg ? matchedImg.id : '',
+          localThumbFile: null,
+          thumbPreviewUrl: '',
+          status: 'wait', statusText: 'Siap Upload', progress: 0
+        };
+      });
+
       applyBulkSchedule();
       renderQueue();
-      setGlobalStatus('Berhasil memuat ' + videoQueue.length + ' video.');
+
+      // Muat pratinjau untuk poster yang otomatis cocok
+      for (let i = 0; i < videoQueue.length; i++) {
+        if (videoQueue[i].driveThumbId) {
+          loadDriveThumbPreview(i, videoQueue[i].driveThumbId);
+        }
+      }
+
+      setGlobalStatus('Berhasil memuat ' + videoQueue.length + ' video dan ' + folderImages.length + ' file poster/gambar.');
+    }
+
+    async function loadDriveThumbPreview(idx, fileId) {
+      if (!fileId) {
+        videoQueue[idx].thumbPreviewUrl = '';
+        updateThumbPreviewDom(idx);
+        return;
+      }
+      try {
+        const res = await fetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media', {
+          headers: { Authorization: 'Bearer ' + accessToken }
+        });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        videoQueue[idx].thumbPreviewUrl = URL.createObjectURL(blob);
+        updateThumbPreviewDom(idx);
+      } catch (e) {}
+    }
+
+    function onSelectDriveThumb(idx, fileId) {
+      videoQueue[idx].driveThumbId = fileId;
+      videoQueue[idx].localThumbFile = null;
+      loadDriveThumbPreview(idx, fileId);
+    }
+
+    function onSelectLocalThumb(idx, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      videoQueue[idx].localThumbFile = file;
+      videoQueue[idx].driveThumbId = '';
+      videoQueue[idx].thumbPreviewUrl = URL.createObjectURL(file);
+      const sel = document.getElementById('thumbSel-' + idx);
+      if (sel) sel.value = '';
+      updateThumbPreviewDom(idx);
+    }
+
+    function updateThumbPreviewDom(idx) {
+      const box = document.getElementById('thumbBox-' + idx);
+      if (!box) return;
+      const url = videoQueue[idx].thumbPreviewUrl;
+      box.innerHTML = url
+        ? '<img src="' + url + '" alt="Poster 9:16" />'
+        : '<span>Poster Portrait<br/>9:16<br/>(Opsional)</span>';
     }
 
     function applyBulkSchedule() {
@@ -339,7 +420,11 @@
       document.getElementById('videoCount').textContent = videoQueue.length;
       const box = document.getElementById('videoListContainer');
       if (!videoQueue.length) { box.innerHTML = '<div class="small-note">Tidak ada video di folder ini.</div>'; return; }
-      box.innerHTML = videoQueue.map((v, i) => `
+      box.innerHTML = videoQueue.map((v, i) => {
+        const imgOptions = folderImages.map(img =>
+          '<option value="' + img.id + '"' + (v.driveThumbId === img.id ? ' selected' : '') + '>' + esc(img.name) + '</option>'
+        ).join('');
+        return `
         <div class="video-item">
           <div class="video-head">
             <div><strong>#${i + 1} ${esc(v.fileName)}</strong> <span class="small-note">(${fmtSize(v.size)})</span></div>
@@ -348,23 +433,46 @@
               <span id="badge-${i}" class="pill pill-${v.status}">${esc(v.statusText)}</span>
             </div>
           </div>
-          <div class="grid-2">
+          <div class="video-body">
             <div>
-              <label>Judul YouTube (Maks 100 karakter)</label>
-              <input type="text" maxlength="100" value="${esc(v.title)}" onchange="videoQueue[${i}].title=this.value" />
-              <label style="margin-top:8px;">Tags (Pisahkan koma)</label>
-              <input type="text" value="${esc(v.tags)}" onchange="videoQueue[${i}].tags=this.value" />
+              <div class="thumb-box" id="thumbBox-${i}">
+                ${v.thumbPreviewUrl ? '<img src="' + v.thumbPreviewUrl + '" alt="Poster 9:16" />' : '<span>Poster Portrait<br/>9:16<br/>(Opsional)</span>'}
+              </div>
             </div>
             <div>
-              <label>Deskripsi</label>
-              <textarea rows="3" onchange="videoQueue[${i}].description=this.value">${esc(v.description)}</textarea>
-              <label style="margin-top:8px;">Jadwal Tayang</label>
-              <input type="datetime-local" value="${v.publishAt}" onchange="videoQueue[${i}].publishAt=this.value" />
+              <div class="grid-2">
+                <div>
+                  <label>Judul YouTube (Maks 100 karakter)</label>
+                  <input type="text" maxlength="100" value="${esc(v.title)}" onchange="videoQueue[${i}].title=this.value" />
+                  <label style="margin-top:8px;">Tags (Pisahkan koma)</label>
+                  <input type="text" value="${esc(v.tags)}" onchange="videoQueue[${i}].tags=this.value" />
+                </div>
+                <div>
+                  <label>Deskripsi</label>
+                  <textarea rows="3" onchange="videoQueue[${i}].description=this.value">${esc(v.description)}</textarea>
+                  <label style="margin-top:8px;">Jadwal Tayang</label>
+                  <input type="datetime-local" value="${v.publishAt}" onchange="videoQueue[${i}].publishAt=this.value" />
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:8px;">
+                <div>
+                  <label>Pilih Poster dari Folder Drive</label>
+                  <select id="thumbSel-${i}" onchange="onSelectDriveThumb(${i}, this.value)">
+                    <option value="">-- Tanpa Thumbnail Drive --</option>
+                    ${imgOptions}
+                  </select>
+                </div>
+                <div>
+                  <label>Atau Upload Poster Portrait dari Perangkat (Maks 2 MB)</label>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onchange="onSelectLocalThumb(${i}, this)" />
+                </div>
+              </div>
             </div>
           </div>
           <div class="progress-wrap"><div class="progress-fill" id="prog-${i}" style="width:${v.progress}%"></div></div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function generateSingleMetadata(i) {
@@ -372,9 +480,10 @@
       if (!key) { document.getElementById('settingsPanel').open = true; return alert('Isi Gemini API Key di Panel 1 dulu.'); }
       const item = videoQueue[i];
       setItemStatus(i, 'run', 'AI Menulis...');
-      const prompt = document.getElementById('promptPresetInput').value + '\nNama file: "' + item.fileName + '"\nJudul awal: "' + item.title + '"\nKembalikan JSON dengan field: title, description, tags (array string).';
+      const prompt = document.getElementById('promptPresetInput').value +
+        '\n\nKonteks video spesifik ini:\n- Nama file: "' + item.fileName + '"\n- Judul awal: "' + item.title + '"\n\nBuatkan judul, deskripsi, dan tags yang langsung jadi (jangan menyisakan tanda kurung placeholder). Kembalikan HANYA JSON valid dengan properti: title, description, tags (array string).';
       try {
-        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -409,6 +518,62 @@
       }
       document.getElementById('btnAiAll').disabled = false;
       setGlobalStatus('Semua metadata AI selesai.');
+    }
+
+    async function prepareThumbnailBlob(blob) {
+      // YouTube membatasi thumbnail maksimal 2 MB dan format JPEG/PNG
+      if (blob.size <= 1950000 && (blob.type === 'image/jpeg' || blob.type === 'image/png')) {
+        return blob;
+      }
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(blob);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.width, h = img.height;
+          const maxDim = 1920;
+          if (w > maxDim || h > maxDim) {
+            if (h >= w) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            else { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob((outBlob) => resolve(outBlob || blob), 'image/jpeg', 0.88);
+        };
+        img.onerror = () => resolve(blob);
+        img.src = url;
+      });
+    }
+
+    async function uploadThumbnailForVideo(i, videoId) {
+      const item = videoQueue[i];
+      if (!item.driveThumbId && !item.localThumbFile) return '';
+
+      setItemStatus(i, 'run', 'Mengunggah Poster Thumbnail...');
+      let rawBlob = item.localThumbFile;
+      if (!rawBlob && item.driveThumbId) {
+        const dRes = await fetch('https://www.googleapis.com/drive/v3/files/' + item.driveThumbId + '?alt=media', {
+          headers: { Authorization: 'Bearer ' + accessToken }
+        });
+        if (!dRes.ok) return ' (Gagal baca poster Drive)';
+        rawBlob = await dRes.blob();
+      }
+
+      const finalBlob = await prepareThumbnailBlob(rawBlob);
+      const tRes = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + encodeURIComponent(videoId), {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + accessToken,
+          'Content-Type': finalBlob.type || 'image/jpeg'
+        },
+        body: finalBlob
+      });
+
+      if (tRes.ok) return ' + Poster';
+      const errTxt = await tRes.text();
+      console.warn('Thumbnail upload warning:', errTxt);
+      return ' (Poster ditolak YouTube — cek verifikasi channel)';
     }
 
     async function uploadSingleVideoChunked(i) {
@@ -462,7 +627,8 @@
           const yData = await yRes.json();
           item.progress = 100;
           document.getElementById('prog-' + i).style.width = '100%';
-          setItemStatus(i, 'done', 'Selesai (ID: ' + yData.id + ')');
+          const thumbNote = await uploadThumbnailForVideo(i, yData.id);
+          setItemStatus(i, 'done', 'Selesai' + thumbNote + ' (ID: ' + yData.id + ')');
           return;
         } else if (yRes.status === 308) {
           start = end + 1;
