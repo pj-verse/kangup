@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Kangup — Personal Drive to YouTube Bulk Uploader</title>
+  <title>Kangup — Multi-Channel Drive to YouTube Bulk Uploader</title>
   <script>
     window.onerror = function(msg, url, line) {
       var el = document.getElementById('sysDiag');
@@ -13,45 +13,48 @@
   </script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    :root { --bg:#0b0f19; --card:#131a2a; --card2:#1a2338; --border:#26324d; --text:#e2e8f0; --muted:#94a3b8; --primary:#3b82f6; --success:#10b981; }
+    :root { --bg:#0b0f19; --card:#131a2a; --card2:#1a2338; --border:#26324d; --text:#e2e8f0; --muted:#94a3b8; --primary:#3b82f6; --success:#10b981; --danger:#ef4444; }
     * { box-sizing: border-box; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
     .container { max-width:1180px; margin:0 auto; padding:20px; }
-    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:20px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:18px; }
     header h1 { margin:0; font-size:1.3rem; display:flex; align-items:center; gap:10px; }
     .badge { font-size:0.72rem; padding:3px 8px; border-radius:999px; background:#1e293b; color:#60a5fa; border:1px solid #334155; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:16px; }
     .card h2 { margin:0 0 12px 0; font-size:1.02rem; }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px; }
     .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+    .conn-box { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .ch-info { display:flex; align-items:center; gap:12px; }
+    .ch-avatar { width:44px; height:44px; border-radius:50%; object-fit:cover; background:#0f172a; border:2px solid #334155; }
     .video-body { display:grid; grid-template-columns: 120px 1fr; gap:16px; align-items:start; }
     @media (max-width: 680px) { .video-body { grid-template-columns: 1fr; } }
     .thumb-box {
       width: 112px; height: 198px; border-radius: 8px; border: 1px dashed #3b4b6b;
       background: #0f172a; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; position: relative; text-align: center; padding: 6px;
-      font-size: 0.72rem; color: var(--muted);
+      overflow: hidden; text-align: center; padding: 6px; font-size: 0.72rem; color: var(--muted);
     }
     .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
     label { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px; }
     input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); padding:8px 10px; border-radius:8px; font-size:0.88rem; font-family:inherit; }
     input[type="file"] { padding: 6px; font-size: 0.78rem; }
     .btn-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
-    button { background:var(--primary); color:#fff; border:none; padding:9px 15px; border-radius:8px; font-weight:600; font-size:0.86rem; cursor:pointer; }
+    button, a.btn-link { background:var(--primary); color:#fff; border:none; padding:9px 14px; border-radius:8px; font-weight:600; font-size:0.84rem; cursor:pointer; text-decoration:none; display:inline-block; }
     button:disabled { opacity:0.5; cursor:not-allowed; }
-    button.secondary { background:#26324d; color:#e2e8f0; }
-    button.success { background:var(--success); color:#052e16; }
+    button.secondary, a.btn-link.secondary { background:#26324d; color:#e2e8f0; }
+    button.success, a.btn-link.success { background:var(--success); color:#052e16; }
     .status-bar { font-size:0.84rem; color:#93c5fd; margin-top:8px; }
+    .alert-banner { display:none; background:#065f46; border:1px solid #10b981; color:#ecfdf5; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-weight:600; justify-content:space-between; align-items:center; gap:10px; }
     .video-item { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; }
     .video-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
     .progress-wrap { width:100%; height:8px; background:#0f172a; border-radius:999px; overflow:hidden; margin-top:12px; }
     .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#3b82f6,#10b981); transition:width 0.2s; }
-    .pill { font-size:0.75rem; padding:3px 9px; border-radius:6px; font-weight:600; }
+    .pill { font-size:0.74rem; padding:3px 9px; border-radius:6px; font-weight:600; }
     .pill-wait { background:#1e293b; color:#94a3b8; }
     .pill-run { background:#1d4ed8; color:#dbeafe; }
     .pill-done { background:#065f46; color:#d1fae5; }
     .pill-err { background:#7f1d1d; color:#fee2e2; }
-    .small-note { font-size:0.76rem; color:var(--muted); margin-top:4px; }
+    .small-note { font-size:0.76rem; color:var(--muted); margin-top:3px; }
     summary { cursor:pointer; font-weight:600; color:#93c5fd; }
   </style>
 </head>
@@ -59,25 +62,56 @@
   <div class="container">
     <header>
       <div>
-        <h1>Kangup <span class="badge">Private Drive → YouTube Studio</span></h1>
+        <h1>Kangup <span class="badge">Multi-Channel Drive → YouTube Studio</span></h1>
         <div class="small-note" id="sysDiag">Memuat aplikasi...</div>
       </div>
-      <div class="btn-row" style="margin-top:0;">
-        <span id="authStatus" class="pill pill-wait">Belum Login</span>
-        <button type="button" id="btnLogin" onclick="handleAuthClick()">Login Google</button>
-      </div>
+      <div class="small-note">AI Model: <strong>gemini-3.5-flash-lite</strong></div>
     </header>
 
+    <div id="notifyBanner" class="alert-banner">
+      <span id="notifyText"></span>
+      <button type="button" class="secondary" style="padding:4px 10px;" onclick="document.getElementById('notifyBanner').style.display='none'">Tutup</button>
+    </div>
+
+    <!-- PANEL KONEKSI TERPISAH: DRIVE & CHANNEL YOUTUBE -->
     <div class="card">
-      <details id="settingsPanel" open>
-        <summary>1. Pengaturan Kredensial & Sinkronisasi Lintas Perangkat</summary>
+      <h2>1. Koneksi Akun Google Drive & Pilih Channel YouTube Tujuan</h2>
+      <div class="grid-2">
+        <div class="conn-box">
+          <div>
+            <div style="font-weight:600; font-size:0.92rem;">A. Sumber File (Google Drive)</div>
+            <div class="small-note" id="driveStatusText">Belum terhubung (Pilih akun utama pemilik folder)</div>
+          </div>
+          <button type="button" id="btnConnectDrive" onclick="connectDrive()">Hubungkan Drive</button>
+        </div>
+
+        <div class="conn-box">
+          <div class="ch-info">
+            <img id="ytAvatar" class="ch-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2364748b'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E" alt="Channel" />
+            <div>
+              <div style="font-weight:600; font-size:0.92rem;" id="ytChannelName">B. Channel Tujuan: Belum Dipilih</div>
+              <div class="small-note" id="ytChannelHandle">Klik tombol di kanan untuk memilih 1 dari 4 channel Anda</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a id="btnOpenStudio" class="btn-link secondary" href="https://studio.youtube.com" target="_blank" style="display:none;">Studio ↗</a>
+            <button type="button" id="btnConnectYt" onclick="connectYouTube()">Pilih Channel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL PENGATURAN API -->
+    <div class="card">
+      <details id="settingsPanel">
+        <summary>2. Pengaturan Kredensial & Prompt AI (Klik untuk buka/tutup)</summary>
         <div class="grid-2" style="margin-top:12px;">
           <div>
-            <label>Google OAuth Client ID (Otomatis Terisi)</label>
+            <label>Google OAuth Client ID</label>
             <input type="text" id="clientIdInput" value="1087572972400-89h5gskv06joujrfcmen3h1c4m5efmpc.apps.googleusercontent.com" />
           </div>
           <div>
-            <label>Gemini API Key (Model: gemini-3.5-flash-lite)</label>
+            <label>Gemini API Key</label>
             <input type="password" id="geminiKeyInput" placeholder="Tempel AIzaSy... di sini" />
           </div>
         </div>
@@ -92,14 +126,15 @@
       </details>
     </div>
 
+    <!-- PANEL FOLDER DRIVE & JADWAL -->
     <div class="card">
-      <h2>2. Pilih Folder Google Drive & Aturan Jadwal Massal</h2>
+      <h2>3. Pilih Folder Google Drive & Aturan Jadwal Massal</h2>
       <div class="grid-2">
         <div>
           <label>Pilih Folder dari Google Drive (Video & Poster Otomatis Terbaca)</label>
           <div style="display:flex; gap:8px;">
             <select id="folderSelect" onchange="if(this.value) loadVideosFromFolder(this.value)">
-              <option value="">-- Login Google untuk memuat folder --</option>
+              <option value="">-- Hubungkan Drive untuk memuat folder --</option>
             </select>
             <button type="button" class="secondary" onclick="loadDriveFolders()">Refresh</button>
           </div>
@@ -140,10 +175,11 @@
       <div id="globalStatus" class="status-bar"></div>
     </div>
 
+    <!-- PANEL ANTREAN VIDEO -->
     <div class="card">
-      <h2>3. Antrean Video (<span id="videoCount">0</span> file ditemukan)</h2>
+      <h2>4. Antrean Video (<span id="videoCount">0</span> file ditemukan)</h2>
       <div id="videoListContainer">
-        <div class="small-note">Belum ada video dimuat. Silakan login Google lalu pilih folder sumber di atas.</div>
+        <div class="small-note">Belum ada video dimuat. Hubungkan Drive lalu pilih folder sumber di atas.</div>
       </div>
     </div>
   </div>
@@ -151,14 +187,19 @@
   <script>
     const DEFAULT_CLIENT_ID = '1087572972400-89h5gskv06joujrfcmen3h1c4m5efmpc.apps.googleusercontent.com';
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-    const SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube';
+    const DRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.appdata';
+    const YT_SCOPES = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube';
     const CHUNK_SIZE = 8 * 1024 * 1024;
-    let tokenClient = null, accessToken = null, tokenObtainedAt = 0, appDataFileId = null;
+
+    let driveTokenClient = null, ytTokenClient = null;
+    let driveToken = null, driveTokenTime = 0;
+    let ytToken = null, ytTokenTime = 0;
+    let activeChannel = null;
+    let appDataFileId = null;
     let videoQueue = [], folderImages = [];
 
     (function boot() {
       const diag = document.getElementById('sysDiag');
-      diag.textContent = 'Skrip aktif • Mengecek modul Google...';
       document.getElementById('clientIdInput').value = localStorage.getItem('kangup_client_id') || DEFAULT_CLIENT_ID;
       document.getElementById('geminiKeyInput').value = localStorage.getItem('kangup_gemini_key') || '';
       document.getElementById('promptPresetInput').value = localStorage.getItem('kangup_prompt') ||
@@ -173,11 +214,11 @@
         n++;
         if (window.google && google.accounts && google.accounts.oauth2) {
           clearInterval(timer);
-          diag.textContent = 'Sistem Siap • Modul Google Sign-In Aktif (AI: ' + GEMINI_MODEL + ')';
+          diag.textContent = 'Sistem Siap • Silakan hubungkan Drive dan pilih Channel YouTube tujuan';
           diag.style.color = '#10b981';
         } else if (n > 25) {
           clearInterval(timer);
-          diag.textContent = 'Modul Google Sign-In terblokir ekstensi/jaringan. Matikan AdBlock lalu refresh.';
+          diag.textContent = 'Modul Google Sign-In terblokir ekstensi. Matikan AdBlock lalu refresh.';
           diag.style.color = '#ef4444';
         }
       }, 300);
@@ -185,59 +226,139 @@
 
     function setGlobalStatus(m) { document.getElementById('globalStatus').textContent = m; }
 
-    function handleAuthClick() {
-      const clientId = document.getElementById('clientIdInput').value.trim();
-      if (!clientId) return alert('Isi Google OAuth Client ID terlebih dahulu.');
-      if (!(window.google && google.accounts && google.accounts.oauth2)) {
-        return alert('Modul Google Sign-In belum selesai dimuat. Tunggu 2 detik atau matikan AdBlocker lalu refresh.');
-      }
-      localStorage.setItem('kangup_client_id', clientId);
-      setGlobalStatus('Membuka jendela login Google...');
+    function showBanner(msg) {
+      const b = document.getElementById('notifyBanner');
+      document.getElementById('notifyText').textContent = msg;
+      b.style.display = 'flex';
+      playChime();
+    }
 
-      tokenClient = google.accounts.oauth2.initTokenClient({
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.55);
+      } catch (e) {}
+    }
+
+    function getClientId() {
+      const id = document.getElementById('clientIdInput').value.trim();
+      if (!id) { alert('Isi Google OAuth Client ID terlebih dahulu.'); document.getElementById('settingsPanel').open = true; }
+      return id;
+    }
+
+    // 1. KONEKSI KHUSUS GOOGLE DRIVE
+    function connectDrive() {
+      const clientId = getClientId();
+      if (!clientId) return;
+      driveTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
-        scope: SCOPES,
+        scope: DRIVE_SCOPES,
         callback: async function(resp) {
-          if (resp.error) {
-            setGlobalStatus('Error Login: ' + resp.error);
-            return alert('Gagal login: ' + resp.error);
-          }
-          accessToken = resp.access_token;
-          tokenObtainedAt = Date.now();
-          const badge = document.getElementById('authStatus');
-          badge.textContent = 'Terhubung ke Google';
-          badge.className = 'pill pill-done';
-          document.getElementById('btnLogin').textContent = 'Refresh Sesi';
-          setGlobalStatus('Login berhasil! Memuat konfigurasi & folder Drive...');
+          if (resp.error) return alert('Gagal konek Drive: ' + resp.error);
+          driveToken = resp.access_token;
+          driveTokenTime = Date.now();
+          const st = document.getElementById('driveStatusText');
+          st.textContent = 'Terhubung ke Google Drive';
+          st.style.color = '#10b981';
+          document.getElementById('btnConnectDrive').textContent = 'Ganti Akun Drive';
+          document.getElementById('btnConnectDrive').className = 'secondary';
           await syncConfigFromDrive();
           await loadDriveFolders();
         }
       });
-      tokenClient.requestAccessToken({ prompt: accessToken ? '' : 'consent' });
+      driveTokenClient.requestAccessToken({ prompt: 'select_account' });
     }
 
-    async function ensureValidToken() {
-      if (accessToken && (Date.now() - tokenObtainedAt) > 3000000 && tokenClient) {
+    // 2. KONEKSI & PEMILIH CHANNEL YOUTUBE (MENDUKUNG MULTI-BRAND ACCOUNT)
+    function connectYouTube() {
+      const clientId = getClientId();
+      if (!clientId) return;
+      ytTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: YT_SCOPES,
+        callback: async function(resp) {
+          if (resp.error) return alert('Gagal konek YouTube: ' + resp.error);
+          ytToken = resp.access_token;
+          ytTokenTime = Date.now();
+          await fetchActiveYouTubeChannel();
+        }
+      });
+      // Memaksa layar pemilihan akun & Brand Account agar user bisa memilih 1 dari 4 channel
+      ytTokenClient.requestAccessToken({ prompt: 'select_account consent' });
+    }
+
+    async function fetchActiveYouTubeChannel() {
+      if (!ytToken) return;
+      document.getElementById('ytChannelName').textContent = 'Memeriksa profil channel...';
+      try {
+        const res = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', {
+          headers: { Authorization: 'Bearer ' + ytToken }
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        if (!data.items || data.items.length === 0) {
+          document.getElementById('ytChannelName').textContent = 'Channel tidak ditemukan pada akun ini';
+          return;
+        }
+        const ch = data.items[0];
+        activeChannel = {
+          id: ch.id,
+          title: ch.snippet.title,
+          handle: ch.snippet.customUrl || ch.id,
+          avatar: (ch.snippet.thumbnails && ch.snippet.thumbnails.default) ? ch.snippet.thumbnails.default.url : ''
+        };
+        document.getElementById('ytChannelName').textContent = 'Tujuan: ' + activeChannel.title;
+        document.getElementById('ytChannelName').style.color = '#10b981';
+        document.getElementById('ytChannelHandle').textContent = activeChannel.handle + ' • Siap menerima upload';
+        if (activeChannel.avatar) document.getElementById('ytAvatar').src = activeChannel.avatar;
+
+        const studioBtn = document.getElementById('btnOpenStudio');
+        studioBtn.href = 'https://studio.youtube.com/channel/' + activeChannel.id + '/videos/short';
+        studioBtn.style.display = 'inline-block';
+
+        const btnYt = document.getElementById('btnConnectYt');
+        btnYt.textContent = 'Ganti Channel';
+        btnYt.className = 'secondary';
+      } catch (e) {
+        alert('Gagal membaca channel YouTube: ' + e.message);
+      }
+    }
+
+    async function ensureTokens() {
+      if (driveToken && (Date.now() - driveTokenTime) > 3000000 && driveTokenClient) {
         await new Promise(r => {
-          tokenClient.callback = resp => { if (!resp.error) { accessToken = resp.access_token; tokenObtainedAt = Date.now(); } r(); };
-          tokenClient.requestAccessToken({ prompt: '' });
+          driveTokenClient.callback = resp => { if (!resp.error) { driveToken = resp.access_token; driveTokenTime = Date.now(); } r(); };
+          driveTokenClient.requestAccessToken({ prompt: '' });
+        });
+      }
+      if (ytToken && (Date.now() - ytTokenTime) > 3000000 && ytTokenClient) {
+        await new Promise(r => {
+          ytTokenClient.callback = resp => { if (!resp.error) { ytToken = resp.access_token; ytTokenTime = Date.now(); } r(); };
+          ytTokenClient.requestAccessToken({ prompt: '' });
         });
       }
     }
 
     async function syncConfigFromDrive() {
-      if (!accessToken) return;
+      if (!driveToken) return;
       const st = document.getElementById('configStatus');
-      st.textContent = 'Sinkronisasi konfigurasi Drive...';
       try {
         const res = await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='kangup_config.json'&fields=files(id)", {
-          headers: { Authorization: 'Bearer ' + accessToken }
+          headers: { Authorization: 'Bearer ' + driveToken }
         });
         const data = await res.json();
         if (data.files && data.files.length > 0) {
           appDataFileId = data.files[0].id;
           const fRes = await fetch('https://www.googleapis.com/drive/v3/files/' + appDataFileId + '?alt=media', {
-            headers: { Authorization: 'Bearer ' + accessToken }
+            headers: { Authorization: 'Bearer ' + driveToken }
           });
           const cfg = await fRes.json();
           if (cfg.geminiKey && !document.getElementById('geminiKeyInput').value) {
@@ -248,11 +369,9 @@
             document.getElementById('promptPresetInput').value = cfg.promptPreset;
             localStorage.setItem('kangup_prompt', cfg.promptPreset);
           }
-          st.textContent = 'API Key & Prompt dimuat otomatis dari Google Drive.';
-        } else {
-          st.textContent = 'Belum ada config di Drive. Klik Simpan & Sync setelah isi Gemini Key.';
+          st.textContent = 'API Key & Prompt dimuat otomatis dari Drive.';
         }
-      } catch (e) { st.textContent = 'Mode lokal aktif.'; }
+      } catch (e) {}
     }
 
     async function saveSettings() {
@@ -264,7 +383,7 @@
       localStorage.setItem('kangup_prompt', promptPreset);
 
       const st = document.getElementById('configStatus');
-      if (!accessToken) { st.textContent = 'Tersimpan lokal. Login Google untuk sync ke Drive.'; return; }
+      if (!driveToken) { st.textContent = 'Tersimpan lokal. Hubungkan Drive untuk sync cloud.'; return; }
 
       st.textContent = 'Menyimpan ke Google Drive...';
       const boundary = '-------kangup314159';
@@ -276,7 +395,7 @@
         : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
       const res = await fetch(url, {
         method: appDataFileId ? 'PATCH' : 'POST',
-        headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'multipart/related; boundary=' + boundary },
+        headers: { Authorization: 'Bearer ' + driveToken, 'Content-Type': 'multipart/related; boundary=' + boundary },
         body: body
       });
       const out = await res.json();
@@ -285,11 +404,11 @@
     }
 
     async function loadDriveFolders() {
-      if (!accessToken) return alert('Klik Login Google terlebih dahulu.');
-      setGlobalStatus('Memuat folder Google Drive...');
+      if (!driveToken) return alert('Klik "Hubungkan Drive" terlebih dahulu.');
+      setGlobalStatus('Memuat daftar folder Google Drive...');
       const q = encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false");
       const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&pageSize=100&orderBy=modifiedTime desc&fields=files(id,name)', {
-        headers: { Authorization: 'Bearer ' + accessToken }
+        headers: { Authorization: 'Bearer ' + driveToken }
       });
       const data = await res.json();
       if (data.error) return setGlobalStatus('Error Drive: ' + data.error.message);
@@ -308,16 +427,14 @@
       loadVideosFromFolder(m[0]);
     }
 
-    function baseName(filename) {
-      return filename.replace(/\.[^/.]+$/, '').toLowerCase().trim();
-    }
+    function baseName(filename) { return filename.replace(/\.[^/.]+$/, '').toLowerCase().trim(); }
 
     async function loadVideosFromFolder(folderId) {
-      if (!accessToken) return alert('Klik Login Google terlebih dahulu.');
+      if (!driveToken) return alert('Klik "Hubungkan Drive" terlebih dahulu.');
       setGlobalStatus('Mengambil daftar video & poster dari folder...');
       const q = encodeURIComponent("'" + folderId + "' in parents and (mimeType contains 'video/' or mimeType contains 'image/') and trashed=false");
       const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&pageSize=200&orderBy=name&fields=files(id,name,size,mimeType)', {
-        headers: { Authorization: 'Bearer ' + accessToken }
+        headers: { Authorization: 'Bearer ' + driveToken }
       });
       const data = await res.json();
       const allFiles = data.files || [];
@@ -333,34 +450,24 @@
           title: f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 95),
           description: '', tags: '', publishAt: '',
           driveThumbId: matchedImg ? matchedImg.id : '',
-          localThumbFile: null,
-          thumbPreviewUrl: '',
+          localThumbFile: null, thumbPreviewUrl: '', youtubeId: '',
           status: 'wait', statusText: 'Siap Upload', progress: 0
         };
       });
 
       applyBulkSchedule();
       renderQueue();
-
-      // Muat pratinjau untuk poster yang otomatis cocok
       for (let i = 0; i < videoQueue.length; i++) {
-        if (videoQueue[i].driveThumbId) {
-          loadDriveThumbPreview(i, videoQueue[i].driveThumbId);
-        }
+        if (videoQueue[i].driveThumbId) loadDriveThumbPreview(i, videoQueue[i].driveThumbId);
       }
-
-      setGlobalStatus('Berhasil memuat ' + videoQueue.length + ' video dan ' + folderImages.length + ' file poster/gambar.');
+      setGlobalStatus('Berhasil memuat ' + videoQueue.length + ' video dan ' + folderImages.length + ' poster.');
     }
 
     async function loadDriveThumbPreview(idx, fileId) {
-      if (!fileId) {
-        videoQueue[idx].thumbPreviewUrl = '';
-        updateThumbPreviewDom(idx);
-        return;
-      }
+      if (!fileId) { videoQueue[idx].thumbPreviewUrl = ''; updateThumbPreviewDom(idx); return; }
       try {
         const res = await fetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media', {
-          headers: { Authorization: 'Bearer ' + accessToken }
+          headers: { Authorization: 'Bearer ' + driveToken }
         });
         if (!res.ok) return;
         const blob = await res.blob();
@@ -390,9 +497,7 @@
       const box = document.getElementById('thumbBox-' + idx);
       if (!box) return;
       const url = videoQueue[idx].thumbPreviewUrl;
-      box.innerHTML = url
-        ? '<img src="' + url + '" alt="Poster 9:16" />'
-        : '<span>Poster Portrait<br/>9:16<br/>(Opsional)</span>';
+      box.innerHTML = url ? '<img src="' + url + '" alt="Poster 9:16" />' : '<span>Poster Portrait<br/>9:16<br/>(Opsional)</span>';
     }
 
     function applyBulkSchedule() {
@@ -424,11 +529,15 @@
         const imgOptions = folderImages.map(img =>
           '<option value="' + img.id + '"' + (v.driveThumbId === img.id ? ' selected' : '') + '>' + esc(img.name) + '</option>'
         ).join('');
+        const studioLink = v.youtubeId
+          ? '<a class="btn-link success" style="padding:4px 10px; font-size:0.78rem;" href="https://studio.youtube.com/video/' + v.youtubeId + '/edit" target="_blank">Edit di Studio ↗</a>'
+          : '';
         return `
         <div class="video-item">
           <div class="video-head">
             <div><strong>#${i + 1} ${esc(v.fileName)}</strong> <span class="small-note">(${fmtSize(v.size)})</span></div>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              ${studioLink}
               <button type="button" class="secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="generateSingleMetadata(${i})">AI Metadata</button>
               <span id="badge-${i}" class="pill pill-${v.status}">${esc(v.statusText)}</span>
             </div>
@@ -477,11 +586,13 @@
 
     async function generateSingleMetadata(i) {
       const key = document.getElementById('geminiKeyInput').value.trim();
-      if (!key) { document.getElementById('settingsPanel').open = true; return alert('Isi Gemini API Key di Panel 1 dulu.'); }
+      if (!key) { document.getElementById('settingsPanel').open = true; return alert('Isi Gemini API Key di Panel 2 dulu.'); }
       const item = videoQueue[i];
       setItemStatus(i, 'run', 'AI Menulis...');
+      const chCtx = activeChannel ? ('\n- Channel tujuan: ' + activeChannel.title + ' (' + activeChannel.handle + ')') : '';
       const prompt = document.getElementById('promptPresetInput').value +
-        '\n\nKonteks video spesifik ini:\n- Nama file: "' + item.fileName + '"\n- Judul awal: "' + item.title + '"\n\nBuatkan judul, deskripsi, dan tags yang langsung jadi (jangan menyisakan tanda kurung placeholder). Kembalikan HANYA JSON valid dengan properti: title, description, tags (array string).';
+        '\n\nKonteks video spesifik ini:\n- Nama file: "' + item.fileName + '"\n- Judul awal: "' + item.title + '"' + chCtx +
+        '\n\nBuatkan judul, deskripsi, dan tags yang langsung jadi tanpa placeholder tanda kurung. Kembalikan HANYA JSON valid dengan properti: title, description, tags (array string).';
       try {
         const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key), {
           method: 'POST',
@@ -521,17 +632,13 @@
     }
 
     async function prepareThumbnailBlob(blob) {
-      // YouTube membatasi thumbnail maksimal 2 MB dan format JPEG/PNG
-      if (blob.size <= 1950000 && (blob.type === 'image/jpeg' || blob.type === 'image/png')) {
-        return blob;
-      }
+      if (blob.size <= 1950000 && (blob.type === 'image/jpeg' || blob.type === 'image/png')) return blob;
       return new Promise((resolve) => {
         const img = new Image();
         const url = URL.createObjectURL(blob);
         img.onload = () => {
           URL.revokeObjectURL(url);
-          let w = img.width, h = img.height;
-          const maxDim = 1920;
+          let w = img.width, h = img.height, maxDim = 1920;
           if (w > maxDim || h > maxDim) {
             if (h >= w) { w = Math.round(w * (maxDim / h)); h = maxDim; }
             else { h = Math.round(h * (maxDim / w)); w = maxDim; }
@@ -549,35 +656,26 @@
     async function uploadThumbnailForVideo(i, videoId) {
       const item = videoQueue[i];
       if (!item.driveThumbId && !item.localThumbFile) return '';
-
-      setItemStatus(i, 'run', 'Mengunggah Poster Thumbnail...');
+      setItemStatus(i, 'run', 'Mengunggah Poster...');
       let rawBlob = item.localThumbFile;
       if (!rawBlob && item.driveThumbId) {
         const dRes = await fetch('https://www.googleapis.com/drive/v3/files/' + item.driveThumbId + '?alt=media', {
-          headers: { Authorization: 'Bearer ' + accessToken }
+          headers: { Authorization: 'Bearer ' + driveToken }
         });
-        if (!dRes.ok) return ' (Gagal baca poster Drive)';
+        if (!dRes.ok) return ' (Gagal baca poster)';
         rawBlob = await dRes.blob();
       }
-
       const finalBlob = await prepareThumbnailBlob(rawBlob);
       const tRes = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + encodeURIComponent(videoId), {
         method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + accessToken,
-          'Content-Type': finalBlob.type || 'image/jpeg'
-        },
+        headers: { Authorization: 'Bearer ' + ytToken, 'Content-Type': finalBlob.type || 'image/jpeg' },
         body: finalBlob
       });
-
-      if (tRes.ok) return ' + Poster';
-      const errTxt = await tRes.text();
-      console.warn('Thumbnail upload warning:', errTxt);
-      return ' (Poster ditolak YouTube — cek verifikasi channel)';
+      return tRes.ok ? ' + Poster' : ' (Poster ditolak YT)';
     }
 
     async function uploadSingleVideoChunked(i) {
-      await ensureValidToken();
+      await ensureTokens();
       const item = videoQueue[i];
       const mode = document.getElementById('privacyModeSelect').value;
       const statusObj = { selfDeclaredMadeForKids: false };
@@ -592,7 +690,7 @@
       const initRes = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
         method: 'POST',
         headers: {
-          Authorization: 'Bearer ' + accessToken,
+          Authorization: 'Bearer ' + ytToken,
           'Content-Type': 'application/json; charset=UTF-8',
           'X-Upload-Content-Length': String(item.size),
           'X-Upload-Content-Type': item.mimeType
@@ -607,13 +705,13 @@
 
       let start = 0;
       while (start < item.size) {
-        await ensureValidToken();
+        await ensureTokens();
         const end = Math.min(start + CHUNK_SIZE - 1, item.size - 1);
         const pct = Math.round((start / item.size) * 100);
         setItemStatus(i, 'run', 'Upload ' + pct + '% (' + fmtSize(start) + '/' + fmtSize(item.size) + ')');
 
         const dRes = await fetch('https://www.googleapis.com/drive/v3/files/' + item.id + '?alt=media', {
-          headers: { Authorization: 'Bearer ' + accessToken, Range: 'bytes=' + start + '-' + end }
+          headers: { Authorization: 'Bearer ' + driveToken, Range: 'bytes=' + start + '-' + end }
         });
         if (!dRes.ok && dRes.status !== 206) throw new Error('Drive read gagal (' + dRes.status + ')');
         const buf = await dRes.arrayBuffer();
@@ -626,9 +724,11 @@
         if (yRes.status === 200 || yRes.status === 201) {
           const yData = await yRes.json();
           item.progress = 100;
-          document.getElementById('prog-' + i).style.width = '100%';
+          item.youtubeId = yData.id;
           const thumbNote = await uploadThumbnailForVideo(i, yData.id);
-          setItemStatus(i, 'done', 'Selesai' + thumbNote + ' (ID: ' + yData.id + ')');
+          item.status = 'done';
+          item.statusText = 'Selesai' + thumbNote + ' (ID: ' + yData.id + ')';
+          renderQueue();
           return;
         } else if (yRes.status === 308) {
           start = end + 1;
@@ -641,16 +741,26 @@
     }
 
     async function startBulkUpload() {
-      if (!accessToken) return alert('Klik Login Google terlebih dahulu.');
+      if (!driveToken) return alert('Klik "Hubungkan Drive" terlebih dahulu.');
+      if (!ytToken) return alert('Klik "Pilih Channel" terlebih dahulu untuk menentukan channel YouTube tujuan.');
       if (!videoQueue.length) return alert('Antrean video kosong.');
+
       document.getElementById('btnUploadAll').disabled = true;
+      let successCount = 0;
       for (let i = 0; i < videoQueue.length; i++) {
-        if (videoQueue[i].status === 'done') continue;
-        setGlobalStatus('Mengunggah video ' + (i + 1) + ' dari ' + videoQueue.length + '...');
-        try { await uploadSingleVideoChunked(i); } catch (e) { setItemStatus(i, 'err', e.message); }
+        if (videoQueue[i].status === 'done') { successCount++; continue; }
+        setGlobalStatus('Mengunggah video ' + (i + 1) + ' dari ' + videoQueue.length + ' ke ' + (activeChannel ? activeChannel.title : 'YouTube') + '...');
+        try {
+          await uploadSingleVideoChunked(i);
+          successCount++;
+        } catch (e) { setItemStatus(i, 'err', e.message); }
       }
       document.getElementById('btnUploadAll').disabled = false;
-      setGlobalStatus('Semua proses antrean selesai.');
+      const targetName = activeChannel ? (activeChannel.title + ' (' + activeChannel.handle + ')') : 'YouTube';
+      setGlobalStatus('Proses selesai.');
+      if (successCount > 0) {
+        showBanner('Berhasil! ' + successCount + ' video telah masuk ke channel ' + targetName + '. Klik "Edit di Studio ↗" pada kartu video untuk mengecek.');
+      }
     }
 
     function setItemStatus(i, st, txt) {
